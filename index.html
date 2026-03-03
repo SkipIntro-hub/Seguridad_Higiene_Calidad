@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flujo Comercial End-to-End — Consultora HSQ</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:    #0f1f3d;
+    --blue:    #1a3a6b;
+    --azure:   #2e6da4;
+    --sky:     #5b9bd5;
+    --mint:    #1a7a4a;
+    --amber:   #c47c0a;
+    --rust:    #b84c1c;
+    --cream:   #f5f0e8;
+    --paper:   #fafaf7;
+    --ink:     #1a1a1a;
+    --muted:   #6b7280;
+    --border:  #ddd8cf;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 3rem 4rem 2rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1.1;
+    color: var(--cream);
+    letter-spacing: -0.02em;
+  }
+  .header-title em {
+    font-style: italic;
+    color: var(--sky);
+  }
+  .header-sub {
+    font-size: 0.78rem;
+    font-family: 'DM Mono', monospace;
+    color: rgba(245,240,232,0.45);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+  }
+  .header-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--sky);
+    border: 1px solid rgba(91,155,213,0.4);
+    padding: 0.4rem 0.9rem;
+    border-radius: 2px;
+    white-space: nowrap;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── PHASE NAV ── */
+  .phase-nav {
+    display: flex;
+    gap: 0;
+    padding: 0 4rem;
+    margin-top: 2.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .phase-nav::-webkit-scrollbar { display: none; }
+
+  .phase-tab {
+    padding: 0.9rem 1.6rem;
+    font-size: 0.75rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.35);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    position: relative;
+    top: 1px;
+  }
+  .phase-tab:hover { color: rgba(245,240,232,0.7); }
+  .phase-tab.active { color: var(--cream); border-bottom-color: var(--sky); }
+  .phase-tab .dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+    background: currentColor;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 0;
+    min-height: calc(100vh - 220px);
+  }
+
+  /* ── FLOW PANEL ── */
+  .flow-panel {
+    padding: 3rem 4rem;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* ── PHASE BLOCK ── */
+  .phase-block { display: none; animation: fadeIn 0.35s ease; }
+  .phase-block.visible { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .phase-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 4rem;
+    color: rgba(91,155,213,0.15);
+    line-height: 1;
+    min-width: 80px;
+  }
+  .phase-title-group {}
+  .phase-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sky);
+    margin-bottom: 0.3rem;
+  }
+  .phase-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--cream);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  /* ── STEPS ── */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+
+  .step {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 0 1.5rem;
+    cursor: pointer;
+  }
+  .step:last-child .step-line { display: none; }
+
+  .step-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .step-circle {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(91,155,213,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--sky);
+    flex-shrink: 0;
+    transition: all 0.2s;
+    background: rgba(91,155,213,0.05);
+  }
+  .step.active .step-circle {
+    background: var(--azure);
+    border-color: var(--azure);
+    color: white;
+    box-shadow: 0 0 0 4px rgba(46,109,164,0.15);
+  }
+  .step-line {
+    width: 1px;
+    flex-grow: 1;
+    background: rgba(255,255,255,0.07);
+    margin: 4px 0;
+  }
+
+  .step-content {
+    padding-bottom: 2rem;
+  }
+  .step-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--cream);
+    margin-top: 0.5rem;
+    margin-bottom: 0.3rem;
+    transition: color 0.2s;
+  }
+  .step.active .step-name { color: var(--sky); }
+  .step-desc {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: rgba(245,240,232,0.5);
+    max-width: 520px;
+  }
+
+  /* detail panel expands below step */
+  .step-detail {
+    display: none;
+    margin-top: 1.2rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 6px;
+    padding: 1.4rem 1.6rem;
+    animation: fadeIn 0.25s ease;
+  }
+  .step.active .step-detail { display: block; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+  }
+  .detail-col-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.3);
+    margin-bottom: 0.6rem;
+  }
+  .detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.79rem;
+    color: rgba(245,240,232,0.65);
+    line-height: 1.5;
+    margin-bottom: 0.4rem;
+  }
+  .detail-item::before {
+    content: '→';
+    color: var(--sky);
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    margin-top: 0.1rem;
+  }
+  .tool-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    border: 1px solid rgba(91,155,213,0.3);
+    color: var(--sky);
+    margin: 0.2rem 0.15rem 0.2rem 0;
+    letter-spacing: 0.05em;
+  }
+  .outcome-tag {
+    display: inline-block;
+    font-size: 0.73rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 3px;
+    background: rgba(26,122,74,0.15);
+    border: 1px solid rgba(26,122,74,0.3);
+    color: #5ecc8a;
+    margin-top: 0.8rem;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    padding: 3rem 2rem 3rem 2.5rem;
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.1) transparent;
+  }
+
+  .sidebar-section {
+    margin-bottom: 2.5rem;
+  }
+  .sidebar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.28);
+    margin-bottom: 1rem;
+  }
+
+  /* KPI tiles */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem;
+    margin-bottom: 0.5rem;
+  }
+  .kpi-tile {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 5px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .kpi-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    color: var(--sky);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .kpi-label {
+    font-size: 0.67rem;
+    color: rgba(245,240,232,0.35);
+    line-height: 1.3;
+  }
+
+  /* pipeline visual */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .pipeline-stage {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 0.76rem;
+  }
+  .pipeline-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .pipeline-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+  .pipeline-stage-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem;
+    color: rgba(245,240,232,0.4);
+    min-width: 80px;
+  }
+  .pipeline-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: rgba(245,240,232,0.3);
+    min-width: 20px;
+    text-align: right;
+  }
+
+  /* herramienta refs */
+  .herr-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .herr-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 2px;
+    background: rgba(46,109,164,0.12);
+    border: 1px solid rgba(46,109,164,0.25);
+    color: rgba(91,155,213,0.8);
+    cursor: default;
+    transition: background 0.15s;
+  }
+  .herr-chip:hover {
+    background: rgba(46,109,164,0.22);
+  }
+
+  /* timeline bar */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .tl-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 0.73rem;
+  }
+  .tl-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .tl-text { color: rgba(245,240,232,0.55); }
+  .tl-day {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.63rem;
+    color: rgba(245,240,232,0.25);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* ── FLOW OVERVIEW (mini map) ── */
+  .overview-bar {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 1.5rem 4rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .overview-bar::-webkit-scrollbar { display: none; }
+  .ov-stage {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .ov-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 2px;
+    color: rgba(245,240,232,0.35);
+    transition: all 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
+  .ov-stage.active .ov-pill {
+    background: rgba(46,109,164,0.2);
+    border-color: var(--azure);
+    color: var(--sky);
+  }
+  .ov-stage:hover .ov-pill { color: rgba(245,240,232,0.65); }
+  .ov-arrow {
+    color: rgba(255,255,255,0.12);
+    font-size: 0.7rem;
+    padding: 0 0.3rem;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    header { padding: 2rem; }
+    .phase-nav { padding: 0 2rem; }
+    .overview-bar { padding: 1rem 2rem; }
+    .main { grid-template-columns: 1fr; }
+    .flow-panel { padding: 2rem; border-right: none; }
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-title">Flujo Comercial <em>End-to-End</em></div>
+    <div class="header-title" style="color: var(--sky); font-size: clamp(1rem,2vw,1.4rem);">Consultora HSQ</div>
+    <div class="header-sub">Higiene · Seguridad · Calidad — Ciclo completo de cliente</div>
+  </div>
+  <div class="header-badge">5 FASES · 18 PASOS</div>
+</header>
+
+<!-- OVERVIEW BAR -->
+<div class="overview-bar" id="overviewBar">
+  <div class="ov-stage active" data-phase="0" onclick="setPhase(0)">
+    <div class="ov-pill">01 · Generación de demanda</div>
+  </div>
+  <div class="ov-arrow">›</div>
+  <div class="ov-stage" data-phase="1" onclick="setPhase(1)">
+    <div class="ov-pill">02 · Calificación y diagnóstico</div>
+  </div>
+  <div class="ov-arrow">›</div>
+  <div class="ov-stage" data-phase="2" onclick="setPhase(2)">
+    <div class="ov-pill">03 · Propuesta y cierre</div>
+  </div>
+  <div class="ov-arrow">›</div>
+  <div class="ov-stage" data-phase="3" onclick="setPhase(3)">
+    <div class="ov-pill">04 · Entrega del servicio</div>
+  </div>
+  <div class="ov-arrow">›</div>
+  <div class="ov-stage" data-phase="4" onclick="setPhase(4)">
+    <div class="ov-pill">05 · Retención y crecimiento</div>
+  </div>
+</div>
+
+<!-- PHASE NAV -->
+<nav class="phase-nav" id="phaseNav">
+  <div class="phase-tab active" data-phase="0" onclick="setPhase(0)"><span class="dot"></span>Demanda</div>
+  <div class="phase-tab" data-phase="1" onclick="setPhase(1)"><span class="dot"></span>Diagnóstico</div>
+  <div class="phase-tab" data-phase="2" onclick="setPhase(2)"><span class="dot"></span>Propuesta</div>
+  <div class="phase-tab" data-phase="3" onclick="setPhase(3)"><span class="dot"></span>Servicio</div>
+  <div class="phase-tab" data-phase="4" onclick="setPhase(4)"><span class="dot"></span>Retención</div>
+</nav>
+
+<div class="main">
+
+  <!-- ── FLOW PANEL ── -->
+  <div class="flow-panel">
+
+    <!-- FASE 1 -->
+    <div class="phase-block visible" id="phase-0">
+      <div class="phase-header">
+        <div class="phase-number">01</div>
+        <div class="phase-title-group">
+          <div class="phase-label">Fase inicial</div>
+          <div class="phase-title">Generación de demanda</div>
+        </div>
+      </div>
+      <div class="steps" id="steps-0">
+
+        <div class="step active" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">1.1</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Activación de red de contactos directa</div>
+            <div class="step-desc">Comunicar el lanzamiento de la consultora a ex-empleadores, colegas y contactos del sector. Es el canal de mayor conversión en los primeros 90 días.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Acciones concretas</div>
+                  <div class="detail-item">Mensaje personalizado por WhatsApp o LinkedIn a 20-30 contactos clave.</div>
+                  <div class="detail-item">Llamadas de reactivación a ex-colegas en empresas que podrían ser clientes.</div>
+                  <div class="detail-item">Publicación de lanzamiento en LinkedIn con alcance a red.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Herramientas necesarias</div>
+                  <div><span class="tool-tag">03 · CRM</span><span class="tool-tag">LinkedIn</span><span class="tool-tag">WhatsApp Biz</span></div>
+                  <div class="detail-col-label" style="margin-top:1rem">Resultado esperado</div>
+                  <div class="outcome-tag">3-5 reuniones de diagnóstico agendadas</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">1.2</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Posicionamiento en LinkedIn (contenido técnico)</div>
+            <div class="step-desc">2 publicaciones semanales sobre normativa, casos prácticos, errores comunes de HSQ. El objetivo es ser reconocido como referente antes de que el prospecto busque cotizar.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Tipos de contenido efectivo</div>
+                  <div class="detail-item">«5 cosas que una inspección del SRT verifica en una PYME.»</div>
+                  <div class="detail-item">«¿Sabías que los extintores vencidos generan multa directa? Acá cómo evitarlo.»</div>
+                  <div class="detail-item">Casos de antes/después (sin datos del cliente).</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Frecuencia y canal</div>
+                  <div class="detail-item">2 posts/semana, horario martes y jueves 8-9hs.</div>
+                  <div class="detail-item">Responder todos los comentarios en las primeras 2 horas.</div>
+                  <div class="outcome-tag">Reconocimiento + leads inbound</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">1.3</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Alianzas con estudios contables y gestorías</div>
+            <div class="step-desc">Los contadores que atienden PYMEs son el canal de derivación más eficiente. Conocen la situación financiera del cliente y pueden introducir la necesidad de HSQ de forma natural.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Cómo estructurar la alianza</div>
+                  <div class="detail-item">Reunión de 30 min para explicar los servicios y el perfil de cliente ideal.</div>
+                  <div class="detail-item">Dejar fichas técnicas de servicio para que las compartan.</div>
+                  <div class="detail-item">Proponer comisión de referido o acuerdo de co-derivación.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Herramientas</div>
+                  <div><span class="tool-tag">17 · Fichas técnicas</span><span class="tool-tag">03 · CRM</span></div>
+                  <div class="outcome-tag">1-2 derivaciones mensuales sostenidas</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">1.4</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Presencia en cámaras sectoriales y eventos</div>
+            <div class="step-desc">Construcción, industria y logística tienen cámaras activas. Asistir a eventos y ofrecerse como disertante en temas de normativa genera visibilidad y credibilidad simultánea.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Acciones</div>
+                  <div class="detail-item">Inscribirse como miembro o colaborador de la cámara del rubro prioritario.</div>
+                  <div class="detail-item">Proponer una charla gratuita de 30 min sobre normativa vigente.</div>
+                  <div class="detail-item">Registrar todos los contactos en el CRM el mismo día del evento.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Herramientas</div>
+                  <div><span class="tool-tag">03 · CRM</span><span class="tool-tag">17 · Fichas</span></div>
+                  <div class="outcome-tag">Leads calificados + autoridad sectorial</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 2 -->
+    <div class="phase-block" id="phase-1">
+      <div class="phase-header">
+        <div class="phase-number">02</div>
+        <div class="phase-title-group">
+          <div class="phase-label">Fase de conversión</div>
+          <div class="phase-title">Calificación y diagnóstico</div>
+        </div>
+      </div>
+      <div class="steps" id="steps-1">
+
+        <div class="step active" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">2.1</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Primer contacto y calificación inicial (5 min)</div>
+            <div class="step-desc">Antes de invertir tiempo en una reunión, calificar al prospecto: rubro, cantidad de empleados, si tiene ART, si tuvo inspecciones recientes. Determina el alcance potencial.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Preguntas de calificación</div>
+                  <div class="detail-item">¿Cuántas personas trabajan en la empresa?</div>
+                  <div class="detail-item">¿Tienen servicio de HSQ actualmente?</div>
+                  <div class="detail-item">¿Tuvieron inspecciones o multas recientes?</div>
+                  <div class="detail-item">¿Buscan cumplimiento mínimo o sistema de gestión completo?</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Criterio de avance</div>
+                  <div class="detail-item">Empresa con dotación ≥ 5 personas: agendar diagnóstico.</div>
+                  <div class="detail-item">Urgencia por inspección o accidente: prioridad alta.</div>
+                  <div><span class="tool-tag">03 · CRM — registrar</span></div>
+                  <div class="outcome-tag">Lead calificado → reunión agendada</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">2.2</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Reunión de diagnóstico inicial (sin costo — 45 min)</div>
+            <div class="step-desc">Primera visita presencial o virtual. El objetivo no es vender: es entender la realidad del cliente y completar la Matriz de Diagnóstico Inicial. La propuesta se elabora después.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Estructura de la reunión</div>
+                  <div class="detail-item"><strong>0-5 min:</strong> Presentación del profesional y consultora.</div>
+                  <div class="detail-item"><strong>5-30 min:</strong> Recorrida o preguntas guiadas por la Matriz de Diagnóstico.</div>
+                  <div class="detail-item"><strong>30-40 min:</strong> Primeros hallazgos compartidos en voz alta con el cliente.</div>
+                  <div class="detail-item"><strong>40-45 min:</strong> Compromiso de propuesta en 48 hs.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Herramientas clave</div>
+                  <div><span class="tool-tag">18 · Diagnóstico inicial</span></div>
+                  <div style="margin-top:0.8rem" class="detail-col-label">Por qué funciona</div>
+                  <div class="detail-item">El cliente ve sus propios problemas reflejados en papel → la propuesta llega con contexto.</div>
+                  <div class="outcome-tag">Diagnóstico completado + puntaje de madurez</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">2.3</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Elaboración del diagnóstico y puntaje de madurez</div>
+            <div class="step-desc">Con la Matriz completada, calcular el puntaje por bloque (A-E), identificar las brechas críticas y definir qué servicios resuelven qué problemas. Esto es la base argumental de la propuesta.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Output del diagnóstico</div>
+                  <div class="detail-item">Puntaje total de madurez: 1-25.</div>
+                  <div class="detail-item">Tabla de brechas por urgencia: alta / media / baja.</div>
+                  <div class="detail-item">Servicios recomendados mapeados a cada brecha.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Regla de oro</div>
+                  <div class="detail-item">Nunca proponer todos los servicios a la vez. Priorizar los 2-3 más urgentes para el primer año.</div>
+                  <div><span class="tool-tag">18 · Diagnóstico</span><span class="tool-tag">04 · Propuesta</span></div>
+                  <div class="outcome-tag">Base sólida para propuesta personalizada</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 3 -->
+    <div class="phase-block" id="phase-2">
+      <div class="phase-header">
+        <div class="phase-number">03</div>
+        <div class="phase-title-group">
+          <div class="phase-label">Fase de cierre</div>
+          <div class="phase-title">Propuesta y cierre comercial</div>
+        </div>
+      </div>
+      <div class="steps" id="steps-2">
+
+        <div class="step active" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">3.1</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Elaboración de la propuesta comercial (48 hs)</div>
+            <div class="step-desc">Propuesta de 2-3 páginas basada en el diagnóstico. Cada servicio propuesto responde a una brecha específica identificada. El cliente ve la conexión entre su problema y la solución.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Estructura de la propuesta</div>
+                  <div class="detail-item">Diagnóstico resumido: «Esto es lo que encontramos».</div>
+                  <div class="detail-item">Servicios propuestos con frecuencia y entregables.</div>
+                  <div class="detail-item">Inversión mensual o por proyecto.</div>
+                  <div class="detail-item">Condiciones y vigencia (15 días).</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Claves de redacción</div>
+                  <div class="detail-item">Nombrar al cliente y su empresa en el cuerpo, no solo en el encabezado.</div>
+                  <div class="detail-item">Listar los entregables concretos: ¿qué recibe cada mes exactamente?</div>
+                  <div><span class="tool-tag">04 · Propuesta comercial</span></div>
+                  <div class="outcome-tag">Propuesta enviada en PDF firmado</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">3.2</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Seguimiento activo de la propuesta (3-5 días)</div>
+            <div class="step-desc">La propuesta enviada sin seguimiento tiene tasa de conversión cercana a cero. Llamada o mensaje a los 3 días si no hay respuesta. Resolver objeciones con información, no con descuento.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Protocolo de seguimiento</div>
+                  <div class="detail-item"><strong>Día 1:</strong> Envío de propuesta + mensaje de confirmación de recepción.</div>
+                  <div class="detail-item"><strong>Día 3:</strong> Llamada o mensaje: «¿Tuviste tiempo de revisarla?»</div>
+                  <div class="detail-item"><strong>Día 7:</strong> Último contacto antes de archivar en CRM.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Objeciones frecuentes</div>
+                  <div class="detail-item">«Es caro» → desglosar el costo por visita; comparar con el costo de una multa.</div>
+                  <div class="detail-item">«Ya tenemos alguien» → preguntar qué incluye ese servicio.</div>
+                  <div class="detail-item">«Lo vemos el mes que viene» → recordar urgencia de brechas del diagnóstico.</div>
+                  <div class="outcome-tag">Decisión de avance o cierre documentada</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">3.3</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Firma del contrato de servicios</div>
+            <div class="step-desc">Formalización del acuerdo. El contrato define el alcance exacto, los honorarios, las responsabilidades de ambas partes y las condiciones de rescisión. Protege al profesional y genera confianza institucional.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Cláusulas irrenunciables</div>
+                  <div class="detail-item">Responsabilidad profesional acotada a lo recomendado y documentado.</div>
+                  <div class="detail-item">Obligación del cliente de garantizar acceso y colaboración.</div>
+                  <div class="detail-item">Preaviso mínimo de 30 días para rescisión.</div>
+                  <div class="detail-item">Cláusula de ajuste de honorarios (semestral).</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Herramientas</div>
+                  <div><span class="tool-tag">05 · Contrato</span></div>
+                  <div class="detail-col-label" style="margin-top:1rem">Nota importante</div>
+                  <div class="detail-item">Revisar el modelo con un abogado antes de usar con el primer cliente real.</div>
+                  <div class="outcome-tag">Contrato firmado → cliente activo en CRM</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 4 -->
+    <div class="phase-block" id="phase-3">
+      <div class="phase-header">
+        <div class="phase-number">04</div>
+        <div class="phase-title-group">
+          <div class="phase-label">Fase operativa</div>
+          <div class="phase-title">Entrega del servicio</div>
+        </div>
+      </div>
+      <div class="steps" id="steps-3">
+
+        <div class="step active" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">4.1</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Onboarding: legajo de incorporación y relevamiento inicial</div>
+            <div class="step-desc">Primera semana de trabajo. El cliente recibe el Legajo de Incorporación (quién es la consultora, cómo trabaja, cómo comunicarse). Se establece la Matriz de Vencimientos inicial y el plan de trabajo del primer mes.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Acciones del onboarding</div>
+                  <div class="detail-item">Entregar Legajo de Incorporación en reunión de inicio.</div>
+                  <div class="detail-item">Relevar todos los vencimientos activos del cliente.</div>
+                  <div class="detail-item">Cargar cliente en la Matriz de Vencimientos.</div>
+                  <div class="detail-item">Definir cronograma de visitas del primer trimestre.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Herramientas</div>
+                  <div><span class="tool-tag">15 · Legajo incorporación</span><span class="tool-tag">01 · Vencimientos</span></div>
+                  <div class="outcome-tag">Cliente operativo en sistema en 5 días</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">4.2</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Visitas técnicas periódicas e informes</div>
+            <div class="step-desc">Ciclo mensual o quincenal de visitas de campo. Cada visita genera un informe técnico firmado con desvíos, nivel de riesgo y plan de acción. Es el producto principal que justifica el abono mensual.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Ciclo de cada visita</div>
+                  <div class="detail-item"><strong>Antes:</strong> Revisar desvíos pendientes de visita anterior.</div>
+                  <div class="detail-item"><strong>Durante:</strong> Recorrida sistemática con checklist por área.</div>
+                  <div class="detail-item"><strong>Después:</strong> Elaborar y enviar informe en ≤ 48 hs.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Herramientas</div>
+                  <div><span class="tool-tag">02 · Informe técnico</span><span class="tool-tag">06 · ATS</span><span class="tool-tag">07 · Permisos</span></div>
+                  <div class="outcome-tag">Evidencia documentada de cada visita</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">4.3</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Control de vencimientos y alertas proactivas</div>
+            <div class="step-desc">La Matriz de Vencimientos dispara alertas a 30, 15 y 7 días de cada fecha crítica. El cliente recibe una notificación antes de que el problema exista. Esto es lo que diferencia a la consultora de un servicio reactivo.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Qué se controla</div>
+                  <div class="detail-item">Extintores, puesta a tierra, herramientas eléctricas.</div>
+                  <div class="detail-item">Estudios técnicos (ruido, iluminación, RGRL).</div>
+                  <div class="detail-item">Capacitaciones obligatorias y simulacros.</div>
+                  <div class="detail-item">Certificados y habilitaciones municipales.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Herramientas</div>
+                  <div><span class="tool-tag">01 · Matriz vencimientos</span><span class="tool-tag">12 · Dashboard KPIs</span></div>
+                  <div class="outcome-tag">0 vencimientos sorpresivos para el cliente</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">4.4</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Capacitaciones, documentación obligatoria y gestión ART</div>
+            <div class="step-desc">Ejecución de capacitaciones planificadas, elaboración de documentos obligatorios (ATS, permisos, EPP) y gestión de formularios ante la ART. Todo con registro firmado como evidencia.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Ritmo recomendado</div>
+                  <div class="detail-item">Capacitación de inducción: todo nuevo ingreso dentro de los 5 días.</div>
+                  <div class="detail-item">Capacitación temática: 1 por trimestre como mínimo.</div>
+                  <div class="detail-item">Simulacro de evacuación: 1 por año con registro.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Herramientas</div>
+                  <div><span class="tool-tag">08 · Registro cap.</span><span class="tool-tag">09 · Evacuación</span><span class="tool-tag">10 · EPP</span></div>
+                  <div class="outcome-tag">Cumplimiento legal documentado y auditable</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">4.5</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Presentación mensual de KPIs al cliente</div>
+            <div class="step-desc">Una vez al mes (o cada trimestre), presentar el Dashboard de KPIs al responsable del cliente. Esta instancia hace visible el valor generado y abre conversaciones sobre ampliación del servicio.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Formato de la presentación</div>
+                  <div class="detail-item">30 minutos, presencial o virtual, con el gerente o responsable.</div>
+                  <div class="detail-item">Mostrar evolución de indicadores vs. período anterior.</div>
+                  <div class="detail-item">Destacar 2-3 logros concretos del mes.</div>
+                  <div class="detail-item">Proponer 1-2 acciones para el mes siguiente.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Herramientas</div>
+                  <div><span class="tool-tag">12 · Dashboard KPIs</span><span class="tool-tag">14 · No conformidades</span></div>
+                  <div class="outcome-tag">Cliente informado = cliente que renueva</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 5 -->
+    <div class="phase-block" id="phase-4">
+      <div class="phase-header">
+        <div class="phase-number">05</div>
+        <div class="phase-title-group">
+          <div class="phase-label">Fase de crecimiento</div>
+          <div class="phase-title">Retención y expansión</div>
+        </div>
+      </div>
+      <div class="steps" id="steps-4">
+
+        <div class="step active" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">5.1</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Informe anual de gestión y reunión de renovación</div>
+            <div class="step-desc">En noviembre o diciembre, presentar el Informe Anual que consolida todo el trabajo del año: visitas, capacitaciones, KPIs, desvíos gestionados. La reunión de renovación se prepara con esta evidencia en la mesa.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Qué contiene el informe anual</div>
+                  <div class="detail-item">Resumen ejecutivo del año en 3-5 líneas.</div>
+                  <div class="detail-item">Tabla de actividades realizadas vs. planificadas.</div>
+                  <div class="detail-item">Evolución de KPIs mes a mes.</div>
+                  <div class="detail-item">Principales logros y desvíos críticos gestionados.</div>
+                  <div class="detail-item">Propuesta de continuidad con ajuste de honorarios.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Herramientas</div>
+                  <div><span class="tool-tag">16 · Informe anual</span><span class="tool-tag">12 · Dashboard</span></div>
+                  <div class="detail-col-label" style="margin-top:1rem">Por qué funciona</div>
+                  <div class="detail-item">Hace visible lo invisible: el cliente no recuerda lo que se hizo; el informe lo muestra todo de una vez.</div>
+                  <div class="outcome-tag">Renovación automática en el 80% de los casos</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">5.2</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Ampliación del alcance (upsell)</div>
+            <div class="step-desc">El cliente satisfecho es la mejor oportunidad de crecimiento. Después de 6-12 meses de trabajo, proponer servicios adicionales que complementen lo que ya se presta: ISO, estudios técnicos, sucursales adicionales.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Oportunidades de ampliación típicas</div>
+                  <div class="detail-item">Implementación ISO 45001 sobre base de HSQ existente.</div>
+                  <div class="detail-item">Extensión del servicio a nueva sucursal o planta.</div>
+                  <div class="detail-item">Estudios técnicos (ruido, iluminación) que el cliente no tenía.</div>
+                  <div class="detail-item">Incorporación de gestión ambiental al contrato.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Cómo presentarlo</div>
+                  <div class="detail-item">En la reunión del informe anual, mencionar como «paso natural» del proceso.</div>
+                  <div class="detail-item">Vincular la ampliación a un beneficio concreto: certificación, acceso a licitaciones, reducción de prima ART.</div>
+                  <div class="outcome-tag">LTV del cliente multiplica por 1.5x - 3x</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">5.3</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Programa de referidos activos</div>
+            <div class="step-desc">Un cliente satisfecho conoce a 5-10 empresas similares. Pedir referencias de forma sistemática y explícita, no esperar a que lleguen solas. Es el canal de adquisición de menor costo de la consultora.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Cómo pedirlo</div>
+                  <div class="detail-item">En la reunión anual: «¿Conocés alguna otra empresa que pueda necesitar algo similar?»</div>
+                  <div class="detail-item">Ofrecer un beneficio al referidor: mes de descuento, informe extra, etc.</div>
+                  <div class="detail-item">Registrar cada referido en el CRM con origen trazado.</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Por qué es el mejor canal</div>
+                  <div class="detail-item">El referido llega con confianza previa → ciclo de cierre 50% más corto.</div>
+                  <div class="detail-item">No requiere inversión en publicidad ni generación de contenido.</div>
+                  <div><span class="tool-tag">03 · CRM — origen: REF</span></div>
+                  <div class="outcome-tag">1 referido por cliente activo = crecimiento sostenible</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step" onclick="toggleStep(this)">
+          <div class="step-left">
+            <div class="step-circle">5.4</div>
+            <div class="step-line"></div>
+          </div>
+          <div class="step-content">
+            <div class="step-name">Construcción de casos de éxito y portafolio</div>
+            <div class="step-desc">Cada cliente activo es un caso de éxito potencial. Documentar resultados concretos (con autorización del cliente) para usar en LinkedIn y propuestas futuras. Los números hablan mejor que cualquier promesa.</div>
+            <div class="step-detail">
+              <div class="detail-grid">
+                <div>
+                  <div class="detail-col-label">Qué documentar</div>
+                  <div class="detail-item">«Empresa de X empleados. Puntaje inicial: 1.8/5. Puntaje actual: 3.9/5 en 12 meses.»</div>
+                  <div class="detail-item">«De 3 accidentes anuales a 0 en el primer año de servicio.»</div>
+                  <div class="detail-item">«Aprobó inspección del SRT sin observaciones tras 6 meses de trabajo.»</div>
+                </div>
+                <div>
+                  <div class="detail-col-label">Cómo usarlos</div>
+                  <div class="detail-item">En publicaciones de LinkedIn (sin nombre del cliente si no autoriza).</div>
+                  <div class="detail-item">Como sección «Resultados» en la propuesta comercial.</div>
+                  <div class="detail-item">En conversaciones con referidos del mismo rubro.</div>
+                  <div class="outcome-tag">Portafolio que vende solo</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end flow-panel -->
+
+  <!-- ── SIDEBAR ── -->
+  <div class="sidebar">
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">KPIs del ciclo comercial</div>
+      <div class="kpi-grid">
+        <div class="kpi-tile">
+          <div class="kpi-value">48h</div>
+          <div class="kpi-label">Tiempo máximo para enviar propuesta</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-value">30%</div>
+          <div class="kpi-label">Tasa de conversión objetivo diagnóstico → cliente</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-value">24h</div>
+          <div class="kpi-label">Plazo entrega informe técnico post-visita</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-value">80%</div>
+          <div class="kpi-label">Tasa de renovación objetivo año 1</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Pipeline de conversión típico</div>
+      <div class="pipeline">
+        <div class="pipeline-stage">
+          <div class="pipeline-stage-name">Contactos</div>
+          <div class="pipeline-bar-wrap"><div class="pipeline-bar" style="width:100%;background:#2e6da4"></div></div>
+          <div class="pipeline-count">100%</div>
+        </div>
+        <div class="pipeline-stage">
+          <div class="pipeline-stage-name">Calificados</div>
+          <div class="pipeline-bar-wrap"><div class="pipeline-bar" style="width:60%;background:#5b9bd5"></div></div>
+          <div class="pipeline-count">60%</div>
+        </div>
+        <div class="pipeline-stage">
+          <div class="pipeline-stage-name">Diagnóstico</div>
+          <div class="pipeline-bar-wrap"><div class="pipeline-bar" style="width:40%;background:#7fb3de"></div></div>
+          <div class="pipeline-count">40%</div>
+        </div>
+        <div class="pipeline-stage">
+          <div class="pipeline-stage-name">Propuesta</div>
+          <div class="pipeline-bar-wrap"><div class="pipeline-bar" style="width:30%;background:#1a7a4a"></div></div>
+          <div class="pipeline-count">30%</div>
+        </div>
+        <div class="pipeline-stage">
+          <div class="pipeline-stage-name">Cerrado</div>
+          <div class="pipeline-bar-wrap"><div class="pipeline-bar" style="width:20%;background:#5ecc8a"></div></div>
+          <div class="pipeline-count">20%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Herramientas activas por fase</div>
+      <div id="sidebar-tools">
+        <div class="herr-list">
+          <span class="herr-chip">03 · CRM</span>
+          <span class="herr-chip">17 · Fichas técnicas</span>
+          <span class="herr-chip">LinkedIn</span>
+          <span class="herr-chip">WhatsApp Biz</span>
+          <span class="herr-chip">Google Business</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Timeline primeros 90 días</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#2e6da4"></div>
+          <div class="tl-text">Activación de red y LinkedIn</div>
+          <div class="tl-day">D 1-7</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#5b9bd5"></div>
+          <div class="tl-text">Primeras reuniones de diagnóstico</div>
+          <div class="tl-day">D 8-21</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#7fb3de"></div>
+          <div class="tl-text">Propuestas enviadas y seguimiento</div>
+          <div class="tl-day">D 22-35</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#1a7a4a"></div>
+          <div class="tl-text">Primer contrato firmado</div>
+          <div class="tl-day">D 30-45</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#5ecc8a"></div>
+          <div class="tl-text">Primer informe técnico entregado</div>
+          <div class="tl-day">D 45-60</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#c47c0a"></div>
+          <div class="tl-text">Segundo cliente en pipeline activo</div>
+          <div class="tl-day">D 60-90</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Señales de cliente listo para cerrar</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#5ecc8a"></div>
+          <div class="tl-text">Pregunta por precio antes de que termines el diagnóstico</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#5ecc8a"></div>
+          <div class="tl-text">Menciona una inspección reciente o próxima</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#5ecc8a"></div>
+          <div class="tl-text">Pide referencias de otros clientes</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#c47c0a"></div>
+          <div class="tl-text">«Dejame consultarlo con mi socio» (señal amarilla)</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#b84c1c"></div>
+          <div class="tl-text">No responde a los 3 contactos de seguimiento (archivar)</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end sidebar -->
+
+</div><!-- end main -->
+
+<script>
+  const phaseTools = [
+    ['03 · CRM','17 · Fichas técnicas','LinkedIn','WhatsApp Biz','Google Business'],
+    ['18 · Diagnóstico inicial','03 · CRM','17 · Fichas técnicas'],
+    ['04 · Propuesta comercial','05 · Contrato','03 · CRM'],
+    ['15 · Legajo incorporación','01 · Vencimientos','02 · Informe técnico','06 · ATS','07 · Permisos','08 · Capacitación','09 · Evacuación','10 · EPP','12 · Dashboard KPIs'],
+    ['16 · Informe anual','12 · Dashboard','03 · CRM','13 · Procedimientos ISO'],
+  ];
+
+  let currentPhase = 0;
+
+  function setPhase(n) {
+    // hide all
+    document.querySelectorAll('.phase-block').forEach(b => b.classList.remove('visible'));
+    document.querySelectorAll('.phase-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.ov-stage').forEach(s => s.classList.remove('active'));
+    // show selected
+    document.getElementById('phase-' + n).classList.add('visible');
+    document.querySelector(`.phase-tab[data-phase="${n}"]`).classList.add('active');
+    document.querySelector(`.ov-stage[data-phase="${n}"]`).classList.add('active');
+    currentPhase = n;
+    // update sidebar tools
+    const toolsEl = document.getElementById('sidebar-tools');
+    toolsEl.innerHTML = '<div class="herr-list">' +
+      phaseTools[n].map(t => `<span class="herr-chip">${t}</span>`).join('') +
+      '</div>';
+    // activate first step
+    const stepsEl = document.getElementById('steps-' + n);
+    stepsEl.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    stepsEl.querySelector('.step').classList.add('active');
+  }
+
+  function toggleStep(el) {
+    const parent = el.closest('.steps');
+    parent.querySelectorAll('.step').forEach(s => {
+      if (s !== el) s.classList.remove('active');
+    });
+    el.classList.toggle('active');
+  }
+</script>
+</body>
+</html>
